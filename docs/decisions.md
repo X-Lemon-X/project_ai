@@ -2,6 +2,19 @@
 
 Newest first. One entry per decision: what, why, and where it is described.
 
+## 2026-12-02 — Road-centre pull with an open-road gate (0010)
+
+- **The expert can pull the robot back to the road centre** (`Costs.centre`, off by default),
+  instead of the right lane of 0009. Why: it fixes the missing "come back to the road" label
+  (Q15) and keeps the scene left-right symmetric, so mirror augmentation stays valid.
+- **The pull is gated to open road** (`centre_clear 1.5`: gap ≥ 1.5 m to every obstacle and the
+  lane free for 5 m). Why: without the gate the network cuts back while an obstacle is beside
+  it and out of view (80 / 79 %, 15 collisions); with it 90 / 90 % and never off-road.
+  → [0010](proposals/0010-road-centre-pull.md), [results](knowledge/results.md#road-centre-pull-2026-12-02)
+- Settings: `centre 1`, `centre_tol 0.5`, `centre_clear 1.5`. The main model is still open:
+  `resnet18_vel_dagger_r1` (92 / 93 %, off-road 2 / 2) vs `resnet18_vel_centregate` (90 / 90 %,
+  off-road 0 / 0); seeds will decide.
+
 ## 2026-11-19 — Continuous velocity output is the main architecture
 
 - **Main output from now on: the velocity (vx, vy)** (`--task vel`), not L / F / R or 8 direction

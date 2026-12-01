@@ -8,7 +8,8 @@ train.py --task dir. Plain Python + numpy, no Isaac Sim.
     python3 label_directions.py data/grid/labels_plus_dagger_r1.jsonl      # -> labels_plus_dagger_r1_dir.jsonl
 
 Expert: 8 directions, the tuned repulsion (clearance 10, safe_dist 1.0, backward 3,
-docs/knowledge/expert.md). The layout of a row comes from <root>/layout_XXXXXX/scene.json
+docs/knowledge/expert.md). --centre w pulls the robot back to the road centre (off by default,
+docs/proposals/0010-road-centre-pull.md). The layout of a row comes from <root>/layout_XXXXXX/scene.json
 if it exists (grid data), else from its seed via sim_core.layout (rows from drive runs,
 e.g. DAgger frames on layouts 200000+; seed = --seed * 1e6 + layout, as drive.py).
 
@@ -70,6 +71,12 @@ def main():
     ap.add_argument("--clearance", type=float, default=DEFAULT_COSTS.clearance)
     ap.add_argument("--safe-dist", type=float, default=DEFAULT_COSTS.safe_dist)
     ap.add_argument("--backward", type=float, default=DEFAULT_COSTS.backward)
+    ap.add_argument("--centre", type=float, default=DEFAULT_COSTS.centre,
+                    help="road-centre pull weight (0010), 0 = off")
+    ap.add_argument("--centre-tol", type=float, default=DEFAULT_COSTS.centre_tol,
+                    help="|y| [m] up to which the road-centre pull is 0")
+    ap.add_argument("--centre-clear", type=float, default=DEFAULT_COSTS.centre_clear,
+                    help="> 0: road-centre pull only with this gap [m] to every obstacle and a free lane ahead")
     ap.add_argument("--brake-dist", type=float, default=1.5, help="speed = free distance / this, clipped to 1")
     ap.add_argument("--cell", type=float, default=0.2)
     ap.add_argument("--margin", type=float, default=0.1)
@@ -83,7 +90,8 @@ def main():
     run = json.loads((root / "run.json").read_text()) if (root / "run.json").exists() else {}
     info = {"robot": {"half_size": run.get("robot", {}).get("half_size", [0.5374960117042066, 0.5235000565226859])},
             "road": run.get("road", {"width": 4.0, "lane_width": 2.0, "length": 40.0, "shoulder": 1.5})}
-    costs = Costs(**{**vars(Costs()), "clearance": a.clearance, "safe_dist": a.safe_dist, "backward": a.backward})
+    costs = Costs(**{**vars(Costs()), "clearance": a.clearance, "safe_dist": a.safe_dist, "backward": a.backward,
+                     "centre": a.centre, "centre_tol": a.centre_tol, "centre_clear": a.centre_clear})
     grid_kw = {"cell": a.cell, "margin": a.margin}
 
     rows = [json.loads(line) for line in open(src) if line.strip()]

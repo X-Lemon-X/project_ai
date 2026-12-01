@@ -37,6 +37,7 @@ Proposals
 - [0007 Closed-loop failures: what to change next](proposals/0007-closed-loop-fixes.md)
 - [0008 Expert-planned sampling: hot spots, sequences, a view-aware expert](proposals/0008-expert-planned-sampling.md)
 - [0009 Right-lane pull in the expert](proposals/0009-right-lane-pull.md)
+- [0010 Road-centre pull in the expert](proposals/0010-road-centre-pull.md)
 
 ## Conventions
 

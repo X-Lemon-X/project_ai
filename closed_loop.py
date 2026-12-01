@@ -136,7 +136,7 @@ class ForwardPolicy:
         return "F", None
 
 
-def make_policies(names, model=None, device=None):
+def make_policies(names, model=None, device=None, dir_costs=None):
     out = []
     for name in names:
         if name == "net":
@@ -144,7 +144,7 @@ def make_policies(names, model=None, device=None):
         elif name == "expert":
             out.append(ExpertPolicy())
         elif name == "direxpert":
-            out.append(DirExpertPolicy())
+            out.append(DirExpertPolicy(dir_costs))
         else:
             out.append(ForwardPolicy())
     return out
@@ -228,6 +228,7 @@ def summarize(episodes):
     acts = Counter(a for e in episodes for a in e["actions"])
     ok = [e for e in episodes if e["status"] == "success"]
     clear = [e["min_clearance"] for e in episodes if e["min_clearance"] is not None]
+    abs_y = [abs(p[1]) for e in episodes for p in e.get("path") or []]   # body-centre |y| over all steps
     return {
         "episodes": n,
         "success_rate": status["success"] / n if n else None,
@@ -239,5 +240,7 @@ def summarize(episodes):
         "mean_steps_success": float(np.mean([e["steps"] for e in ok])) if ok else None,
         "mean_min_clearance": float(np.mean(clear)) if clear else None,
         "min_min_clearance": float(np.min(clear)) if clear else None,
+        "mean_abs_y": float(np.mean(abs_y)) if abs_y else None,
+        "max_abs_y": float(np.max(abs_y)) if abs_y else None,
         "actions": dict(acts),
     }

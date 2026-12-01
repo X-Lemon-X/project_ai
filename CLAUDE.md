@@ -177,8 +177,10 @@ Status 2026-12-02 (all results in `docs/knowledge/results.md`, open work in `doc
 2. ~~DAgger round 1 (L / F / R)~~: done, 98 / 91 % in MuJoCo, 0 collisions.
 3. **Main architecture: continuous velocity output** (`train.py --task vel`), 88 / 90 % without
    DAgger; after DAgger round 1 (`resnet18_vel_dagger_r1`, 2026-12-02) 92 / 93 %, off-road
-   2 / 2 remains. Next: seeds 1 / 2, dense-obstacle benchmark.
-4. Open: right-lane pull (proposal 0009), road-style randomization, memory (proposal 0004,
+   2 / 2 remains. Road-centre pull in the expert (proposal 0010, `label_directions.py --centre 1
+   --centre-clear 1.5`): `resnet18_vel_centregate` 90 / 90 %, never off-road. Next: seeds 1 / 2,
+   dense-obstacle benchmark.
+4. Open: road-style randomization, memory (proposal 0004,
    reuse the trained encoder), Isaac confirmation of the MuJoCo results.
 
 Isaac closed-loop test (L / F / R models; direction and velocity models only in `drive_mujoco.py`):

@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sim_core import World  # noqa: E402
+from sim_core import Costs, Expert, World  # noqa: E402
 from sim_core.directional import DIRS8, DirectionalExpert  # noqa: E402
 from sim_core.geometry import rect_poly  # noqa: E402
 
@@ -49,6 +49,59 @@ def test_speed_drops_when_the_way_is_short():
     k_forward = DIRS8.index((1, 0))
     free = ex.free_along(-1.8, 0.0, ex.angles[k_forward])
     assert free < 1.5                                   # the wall is closer than the braking distance
+
+
+TUNED = dict(clearance=10.0, safe_dist=1.0, backward=3.0)       # as label_directions.py
+
+
+def test_centre_pull_off_by_default():
+    ex = DirectionalExpert(world(), costs=Costs(**TUNED), connectivity=8)
+    for y in (1.5, -1.5, 2.4):
+        assert ex.decide(-10.0, y).angle_deg == 0.0     # no reason to come back: straight on
+
+
+def test_centre_pull_returns_to_the_centre_symmetrically():
+    ex = DirectionalExpert(world(), costs=Costs(**TUNED, centre=1.0, centre_tol=0.5), connectivity=8)
+    for y in (1.5, 2.4):
+        right, left = ex.decide(-10.0, y), ex.decide(-10.0, -y)
+        assert right.status == left.status == "ok"
+        assert right.angle_deg < 0 and right.angle_deg > -90          # forward and to the right
+        assert left.angle_deg == -right.angle_deg                     # mirror image
+    for y in (0.0, 0.3, -0.3):                                        # inside the tolerance: no pull
+        assert ex.decide(-10.0, y).angle_deg == 0.0
+    status, pts, _ = ex.path(-15.0, 2.4)
+    assert status == "goal" and abs(pts[-1][1]) <= 0.5 + 1e-9          # ends inside the tolerance band
+
+
+def test_centre_pull_4_connected_expert():
+    ex = Expert(world(), costs=Costs(centre=1.0, centre_tol=0.5))
+    assert ex.decide(-10.0, 1.5).action == "R" and ex.decide(-10.0, -1.5).action == "L"
+    assert ex.decide(-10.0, 0.0).action == "F"
+
+
+def test_centre_pull_still_dodges_and_comes_back():
+    w = world([(0.0, 0.0, 1.0, 1.0)])                   # box on the centre line
+    ex = DirectionalExpert(w, costs=Costs(**TUNED, centre=1.0, centre_tol=0.5), connectivity=8)
+    d = ex.decide(-1.6, 0.0)
+    assert d.status == "ok" and abs(d.angle_deg) > 1      # still dodges
+    status, pts, _ = ex.path(-8.0, 0.0)
+    assert status == "goal"
+    assert (w.clearance(pts) >= ex.grid.margin - 1e-9).all()
+    assert abs(pts[-1][1]) <= 0.5 + 1e-9                # back near the centre after the box
+    plain = DirectionalExpert(w, costs=Costs(**TUNED), connectivity=8).path(-8.0, 0.0)[1]
+    assert abs(pts[:, 1]).max() <= abs(plain[:, 1]).max() + 1e-9   # the dodge is no wider than without the pull
+    assert abs(plain[-1][1]) > 2.0                      # without the pull it stays out on the side
+
+
+def test_centre_pull_gate_no_cut_back_beside_an_obstacle():
+    w = world([(0.0, 0.0, 2.0, 1.0)])                   # box on the centre line, robot passes it at y = 2
+    gated = DirectionalExpert(w, costs=Costs(**TUNED, centre=1.0, centre_clear=1.5), connectivity=8)
+    plain = DirectionalExpert(w, costs=Costs(**TUNED), connectivity=8)
+    for x in (-0.4, 0.0, 0.4):                          # beside the box (gap ~0.95 m): same label as without pull
+        assert gated.decide(x, 2.0).best == plain.decide(x, 2.0).best
+    assert gated.decide(-10.0, 1.5).angle_deg < 0       # open road far before it: back to the centre
+    status, pts, _ = gated.path(-8.0, 0.0)
+    assert status == "goal" and abs(pts[-1][1]) <= 0.5 + 1e-9
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@ Cost of a step from a to b, in metres-equivalent:
     penalty(b)    : clearance * max(0, 1 - gap(b) / safe_dist)   (stay away from obstacles)
                   + ahead   * max(0, 1 - free_ahead(b) / lookahead)   (dodge early, not at the last moment)
                   + lane   * |y(b) - nearest lane centre| / (lane_width / 2)   (Q6, off by default)
+                  + centre * max(0, |y(b)| - centre_tol) / (road_width / 2)   (keep to the road centre, off by default)
+                           only on open road if centre_clear > 0: gap(b) >= centre_clear and free_ahead(b) >= lookahead
                   + visibility * max(0, (covered(b) - vis_threshold) / (1 - vis_threshold))   (off by default)
 
 covered(b): share of the camera's horizontal field of view taken up by obstacles
@@ -50,6 +52,11 @@ class Costs:
     ahead: float = 2.0          # extra cost per metre when the robot's lane is blocked right ahead
     lookahead: float = 5.0      # free distance ahead [m] beyond which the ahead penalty is 0
     lane: float = 0.0           # lane-centre penalty (open question Q6), 0 = off
+    centre: float = 0.0         # road-centre pull: penalty per metre at |y| = tol + road_width / 2, 0 = off
+    centre_tol: float = 0.5     # |y| [m] of the body centre up to which the road-centre pull is 0
+    centre_clear: float = 0.0   # > 0: pull only where the gap to every obstacle is >= this [m] and nothing
+                                # blocks the lane within lookahead (a camera-only policy can't see an obstacle
+                                # beside it, so it must not learn to cut back towards the centre there)
     visibility: float = 0.0     # view-aware penalty (0008 C), 0 = off
     vis_range: float = 3.0      # obstacles closer than this to the camera [m] count
     vis_threshold: float = 0.5  # covered share of the field of view at which the penalty starts
@@ -154,6 +161,12 @@ class Expert:
             lanes = np.asarray(self.world.lane_centers)
             off = np.abs(g.ys[:, None] - lanes[None, :]).min(axis=1) / (self.world.lane_width / 2)
             pen += c.lane * off[None, :]
+        if c.centre > 0:
+            off = np.clip(np.abs(g.ys) - c.centre_tol, 0.0, None) / (self.world.road_width / 2)
+            pull = c.centre * np.broadcast_to(off[None, :], g.shape)
+            if c.centre_clear > 0:
+                pull = np.where((g.clearance >= c.centre_clear) & (g.ahead >= c.lookahead), pull, 0.0)
+            pen += pull
         if c.visibility > 0 and self.world.obstacles:
             cov = view_covered(self.world, g, c)
             pen += c.visibility * np.clip((cov - c.vis_threshold) / max(1e-9, 1 - c.vis_threshold), 0.0, 1.0)

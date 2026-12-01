@@ -134,6 +134,9 @@ def main():
     ap.add_argument("--safe-dist", type=float, help="repulsion range [m]")
     ap.add_argument("--backward", type=float, help="weight of moves with a backward part")
     ap.add_argument("--visibility", type=float, help="view-aware penalty weight (0008 C), 0 = off")
+    ap.add_argument("--centre", type=float, help="road-centre pull weight (0010), 0 = off")
+    ap.add_argument("--centre-tol", type=float, help="|y| [m] up to which the road-centre pull is 0")
+    ap.add_argument("--centre-clear", type=float, help="> 0: centre pull only on open road (gap >= this [m])")
     ap.add_argument("--save", help="write the figure to this file instead of opening a window")
     a = ap.parse_args()
 
@@ -141,7 +144,7 @@ def main():
     meta_path = Path(a.root) / "labels_meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     costs = Costs(**meta["costs"]) if "costs" in meta else Costs()
-    for name in ("clearance", "safe_dist", "backward", "visibility"):
+    for name in ("clearance", "safe_dist", "backward", "visibility", "centre", "centre_tol", "centre_clear"):
         if getattr(a, name) is not None:
             setattr(costs, name, getattr(a, name))
     grid_kw = meta.get("grid", {"cell": 0.2, "margin": 0.1})

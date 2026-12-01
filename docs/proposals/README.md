@@ -17,6 +17,7 @@ Status values: `draft` (being discussed) · `accepted` (we will do it) ·
 | [0007](0007-closed-loop-fixes.md) | Closed-loop failures: what to change next | draft |
 | [0008](0008-expert-planned-sampling.md) | Expert-planned sampling: hot spots, sequences, a view-aware expert | accepted |
 | [0009](0009-right-lane-pull.md) | Right-lane pull in the expert (against the shoulder drift) | draft |
+| [0010](0010-road-centre-pull.md) | Road-centre pull in the expert, with an open-road gate | accepted |
 
 ## Template
 

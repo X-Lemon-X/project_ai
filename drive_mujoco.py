@@ -18,6 +18,7 @@ Writes <out>/episodes.jsonl and <out>/eval.json (default <out> = <model folder>/
 """
 
 import argparse
+import dataclasses
 import json
 import os
 import random
@@ -26,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from closed_loop import episode_goal, make_policies, run_episode, summarize
+from closed_loop import DIR_COSTS, episode_goal, make_policies, run_episode, summarize
 from sim_core import World
 from sim_core.layout import sample_layout
 from sim_core.motion import DirectionalMotion, DiscreteMotion, FilteredMotion, VelocityMotion
@@ -117,6 +118,12 @@ def main():
                     help="continuous (vx, vy) actions (velocity model from train.py --task vel)")
     ap.add_argument("--no-speed", action="store_true", help="with --directional: ignore the speed, full steps")
     ap.add_argument("--min-speed", type=float, default=0.0, help="with --directional: lowest speed used")
+    ap.add_argument("--expert-centre", type=float, default=0.0,
+                    help="with --policy direxpert: road-centre pull weight of the expert (0010), 0 = off")
+    ap.add_argument("--expert-centre-tol", type=float, default=0.5,
+                    help="with --policy direxpert: |y| [m] up to which the road-centre pull is 0")
+    ap.add_argument("--expert-centre-clear", type=float, default=0.0,
+                    help="with --policy direxpert: centre pull only on open road (gap >= this [m])")
     ap.add_argument("--start-x", type=float, default=-17.0)
     ap.add_argument("--start-y", type=float, default=0.0)
     ap.add_argument("--goal-after", type=float, default=1.0,
@@ -145,7 +152,9 @@ def main():
     allowed = {"dir": {"net", "direxpert"}, "vel": {"net"}, "lfr": {"net", "expert", "forward"}}[mode]
     if set(a.policy) - allowed:
         ap.error(f"in mode {mode} the policies are {sorted(allowed)}")
-    policies = make_policies(a.policy, a.model, a.device)
+    dir_costs = dataclasses.replace(DIR_COSTS, centre=a.expert_centre, centre_tol=a.expert_centre_tol,
+                                    centre_clear=a.expert_centre_clear)
+    policies = make_policies(a.policy, a.model, a.device, dir_costs)
     flag = {"lfr": "no --directional / --velocity", "dir": "--directional", "vel": "--velocity"}
     for p in policies:
         if p.name == "net" and p.kind != mode:

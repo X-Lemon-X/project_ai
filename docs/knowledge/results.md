@@ -32,10 +32,13 @@ drive in closed loop. Details and figures are on the linked pages; the raw files
 | `resnet18_dir_plans` | 8 directions + speed | grid + planned samples (57,100) | 0.910* | 0.0148 | 71 / 17 / 3 / 9 | 46 / 5 / 3 / 46 |
 | `resnet18_vel_plans` | velocity (vx, vy) | grid + planned samples (57,100) | 0.872* | 0.0166 | 88 / 9 / 2 / 1 | 90 / 8 / 2 / 0 |
 | **`resnet18_vel_dagger_r1`** | velocity (vx, vy) | grid + DAgger vel r1 frames + planned samples (72,631) | 0.864* | 0.0153 | **92** / 6 / 0 / 2 | **93** / 3 / 2 / 2 |
+| `resnet18_vel_centre` | velocity (vx, vy) | as above, labels with road-centre pull (no gate) | 0.857*† | 0.0355† | 80 / 14 / 6 / 0 | 79 / 12 / 9 / 0 |
+| **`resnet18_vel_centregate`** | velocity (vx, vy) | as above, labels with road-centre pull + open-road gate | 0.862*† | 0.0215† | 90 / 8 / 2 / **0** | 90 / 8 / 2 / **0** |
 
 Closed loop = success / stuck / collision / off-road out of 100. L / F / R models without filter =
 discrete steps (with side steps + forward: baseline 97 / 0 / 3 / 0, control 96 / 0 / 4 / 0,
-DAgger 98 / 0 / 0 / 2). \\* over 5 of 8 directions, not directly comparable with L / F / R.
+DAgger 98 / 0 / 0 / 2). \\* over 5 of 8 directions, not directly comparable with L / F / R. † scored against the
+relabelled (centre-pull) test labels, so not comparable with the rows above.
 Upper bounds: L / F / R expert 100 / 100, directional expert 100.
 
 Per-image runs on the Isaac grid with 3 seeds (L / F / R, grid only): ResNet18 0.960
@@ -114,6 +117,37 @@ layouts 200000–200059 (no filter, 53 successes) and 200100–200159 (filter 0.
 - Still below the L / F / R DAgger target without filter (92 vs 98 %), above it with the filter
   (93 vs 91 %).
 - Backs off in 2.4 % (no filter) / 0.8 % (filter) of its steps.
+
+## Road-centre pull (2026-12-02)
+
+Proposal [0010](../proposals/0010-road-centre-pull.md), expert details in
+[expert](expert.md#road-centre-pull-costscentre-2026-12-02). Same training rows as
+`resnet18_vel_dagger_r1`, only relabelled with `label_directions.py --centre 1 [--centre-clear 1.5]`,
+same training settings. Raw files: `docs/results/resnet18_vel_centre*/`,
+`docs/results/mujoco_drive_vel_centre*/`, expert runs in `docs/results/mujoco_drive_direxpert_centre/`.
+
+| Model | no filter: success / stuck / collision / off-road | filter 0.7 | mean \|y\| | max \|y\| |
+|---|---|---|---|---|
+| `resnet18_vel_dagger_r1` (no pull) | 92 / 6 / 0 / 2 | 93 / 3 / 2 / 2 | 0.93 / 0.87 m | 2.98 / 2.98 m |
+| `resnet18_vel_centre` (pull) | 80 / 14 / 6 / 0 | 79 / 12 / 9 / 0 | 0.56 / 0.50 m | 2.91 / 2.77 m |
+| **`resnet18_vel_centregate`** (pull + gate 1.5 m) | 90 / 8 / 2 / **0** | 90 / 8 / 2 / **0** | 0.67 / 0.68 m | 2.52 / 2.60 m |
+
+(mean / max |y| = body centre over all steps of all 100 runs, no filter / filter; |y| = 2.98 m is
+the outer shoulder edge.)
+
+- **The pull without gate is worse (80 / 79 %).** All 15 collisions: an obstacle beside the
+  robot, not in the camera's view, 11 of them while moving towards the centre. The expert cuts
+  back as soon as the repulsion allows; the camera-only network can't see when that is.
+- **With the gate: 90 / 90 %, never off-road, 0.19–0.26 m closer to the centre on average**, and
+  it never reaches the shoulder edge. Against the no-pull model −2 / −3 points of success, within
+  the noise of 100 episodes (one seed).
+- Its failures: 16 of 20 are timeouts, 14 of them the velocity model's known one, standing still
+  0–2 m before an obstacle; half of the 16 are on layouts where the no-pull model also timed out.
+  Of the two layouts that went off-road before, 100094 now succeeds and 100051 stops before the
+  obstacle (timeout, inside the corridor). 2 collisions per mode beside an obstacle (100061,
+  100098), where the no-pull model succeeds.
+- Not decided: which model is the main one. The gated model trades 2–3 points of success
+  (not significant) for no off-road and driving near the centre.
 
 ## Not covered yet
 

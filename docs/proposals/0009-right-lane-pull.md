@@ -41,5 +41,8 @@ Steps 1–2 need only a cost option and a relabel (seconds to minutes). New plan
 - Start position of the evaluation: today y = 0 (on the centre line). With a right-lane rule,
   starting in the right lane (y = −1) may be the more natural test.
 
+Update 2026-12-02: the symmetric variant, a pull to the road centre, is implemented and tested in
+[0010](0010-road-centre-pull.md). A right-lane pull would be an extra target side on the same term.
+
 Decision: documented, **not started**. First the results of the current models (velocity model,
 then a DAgger round), see the [log](../log.md).

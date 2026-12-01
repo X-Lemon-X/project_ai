@@ -57,6 +57,7 @@ Cost of a step into node b = step length × (weight + penalty(b)):
 | clearance | 2 · max(0, 1 − gap / 0.5 m) | Keep away from obstacles |
 | ahead | 2 · max(0, 1 − free_ahead / 5 m) | Penalises standing in a lane that is blocked ahead, so the expert **dodges early** |
 | lane | 0 (off) | Lane-centre penalty, open question Q6 |
+| centre | 0 (off) | Road-centre pull: centre · max(0, \|y\| − centre_tol) / (road_width / 2), tol 0.5 m. With centre_clear > 0 only on open road (gap ≥ centre_clear and lane free for lookahead). See [below](#road-centre-pull-costscentre-2026-12-02) |
 
 `Costs(...)` changes them. `decide` returns, for each action, the step cost
 plus C at the next node (inf = blocked / off the grid). The label is the
@@ -262,6 +263,28 @@ Figures: [layout 958](../figures/2026-11-19_plan_958.png),
 **Not rendered yet:** needs the layout sampling moved into `sim_core` and
 `scene_gen.py --positions` (0008, on hold while a MuJoCo renderer is considered,
 Q19).
+
+## Road-centre pull (`Costs.centre`, 2026-12-02)
+
+Proposal [0010](../proposals/0010-road-centre-pull.md). Without it the expert never returns to the
+road: on the shoulder with nothing ahead its label is "forward" (Q15).
+
+- `centre` (weight), `centre_tol` (|y| without pull, 0.5 m), `centre_clear` (open-road gate, 0 = off).
+  Same term for the 4-direction and the directional expert. Off by default.
+- Tested on the 100 evaluation layouts (directional expert, tuned repulsion, `drive_mujoco.py
+  --policy direxpert --directional --expert-centre w`): 100 / 100 for w = 0, 0.5, 1, 2 and for
+  w = 1 with gate 1.5 m. The pull doesn't change how wide the expert dodges (the 1 m repulsion
+  does), it makes the expert come back afterwards. Mean |y| over the runs: 0.78 (off), 0.64
+  (w = 1), 0.70 m (w = 1, gate); the episodes end 1 m past the last obstacle, so most of the
+  return is not in them.
+- Labels (grid, `label_directions.py --centre 1`): at |y| = 1.49 and 2.98 the label turns from
+  mostly F to FR / R (left side) and FL / L (right side), mirror-symmetric. On the velocity
+  training rows, F drops from 67 % to 40 % (with gate).
+- **The gate is needed for a camera-only network.** Without it the expert cuts back to the
+  centre as soon as the 1 m repulsion allows, while the obstacle is still beside the robot and
+  outside the camera's view. The network can't tell that state from open road: all 15
+  collisions of the ungated model were with an obstacle beside the robot and not in view.
+  With `centre_clear 1.5` the label there is the old one.
 
 ## Speed
 

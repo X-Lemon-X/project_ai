@@ -1,0 +1,256 @@
+{
+  "args": {
+    "data": "data/grid",
+    "labels": "data/grid/labels_vel_dagger_plans_centregate.jsonl",
+    "task": "vel",
+    "out": "runs/resnet18_vel_centregate",
+    "model": "resnet18",
+    "no_pretrained": false,
+    "epochs": 12,
+    "freeze_epochs": 1,
+    "batch": 64,
+    "lr_head": 0.001,
+    "lr_backbone": 0.0001,
+    "weight_decay": 0.0001,
+    "warmup": 200,
+    "aux_weight": 0.5,
+    "class_weights": "balanced",
+    "soft_temp": 0.0,
+    "no_flip": false,
+    "jitter": 0.2,
+    "subset": 1.0,
+    "preload": false,
+    "workers": 8,
+    "no_amp": false,
+    "seed": 0,
+    "resume": false
+  },
+  "labels_meta": {
+    "labels": "labels_vel_dagger_plans_centregate.jsonl",
+    "base": {
+      "labels": "data/grid/labels_plus_dagger_vel_r1_dir_centregate.jsonl",
+      "samples": 40531
+    },
+    "parts": [
+      {
+        "labels": "data/plans_mj/labels_dir_centregate.jsonl",
+        "samples": 37100,
+        "ok": 37100,
+        "image_prefix": "../plans_mj_dir/plans_mj",
+        "dir": {
+          "0": 14804,
+          "1": 6177,
+          "2": 3917,
+          "3": 953,
+          "4": 733,
+          "5": 907,
+          "6": 3680,
+          "7": 5929
+        },
+        "action": {
+          "R": 5487,
+          "L": 5510,
+          "F": 26024,
+          "B": 79
+        }
+      }
+    ],
+    "base_meta": {
+      "labels": "labels_plus_dagger_vel_r1_dir_centregate.jsonl",
+      "from": "labels_plus_dagger_vel_r1.jsonl",
+      "samples": 40531,
+      "status": {
+        "ok": 40525,
+        "blocked": 6
+      },
+      "layouts": {
+        "total": 1120,
+        "scene.json": 1000,
+        "seed": 120
+      },
+      "expert": {
+        "connectivity": 8,
+        "directions": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            -1
+          ]
+        ],
+        "brake_dist": 1.5,
+        "costs": {
+          "backward": 3.0,
+          "clearance": 10.0,
+          "safe_dist": 1.0,
+          "ahead": 2.0,
+          "lookahead": 5.0,
+          "lane": 0.0,
+          "centre": 1.0,
+          "centre_tol": 0.5,
+          "centre_clear": 1.5,
+          "visibility": 0.0,
+          "vis_range": 3.0,
+          "vis_threshold": 0.5,
+          "fov_deg": 69.0,
+          "cam_x": 0.275
+        },
+        "grid": {
+          "cell": 0.2,
+          "margin": 0.1
+        },
+        "seed": 0
+      },
+      "directions": {
+        "train": {
+          "0": 14202,
+          "1": 8245,
+          "2": 2083,
+          "6": 2626,
+          "7": 8369
+        },
+        "val": {
+          "0": 435,
+          "1": 827,
+          "2": 206,
+          "6": 233,
+          "7": 799
+        },
+        "test": {
+          "0": 421,
+          "1": 816,
+          "2": 235,
+          "6": 214,
+          "7": 814
+        }
+      },
+      "speed_below_1": 809,
+      "ties": 11712,
+      "source_meta": {
+        "dataset": "data/grid",
+        "labels": "labels_plus_dagger_vel_r1.jsonl",
+        "layouts": 1000,
+        "samples": 40531,
+        "status": {
+          "ok": 25000
+        },
+        "ties": 8315,
+        "infeasible_layouts": [],
+        "costs": {
+          "backward": 3.0,
+          "clearance": 2.0,
+          "safe_dist": 0.5,
+          "ahead": 2.0,
+          "lookahead": 5.0,
+          "lane": 0.0
+        },
+        "grid": {
+          "cell": 0.2,
+          "margin": 0.1
+        },
+        "split": {
+          "train": [
+            0,
+            799
+          ],
+          "val": [
+            800,
+            899
+          ],
+          "test": [
+            900,
+            999
+          ]
+        },
+        "actions": {
+          "train": {
+            "F": 17196,
+            "L": 1385,
+            "R": 1419
+          },
+          "val": {
+            "F": 2156,
+            "L": 181,
+            "R": 163
+          },
+          "test": {
+            "F": 2139,
+            "L": 178,
+            "R": 183
+          }
+        },
+        "generator": "72de20d-dirty",
+        "parts": {
+          "base": {
+            "labels": "labels.jsonl",
+            "samples": 25000
+          },
+          "dagger_vel_r1": {
+            "labels": "labels_dagger_vel_r1.jsonl",
+            "samples": 15531,
+            "status": {
+              "ok": 15525,
+              "blocked": 6
+            },
+            "actions": {
+              "F": 15089,
+              "L": 250,
+              "R": 186
+            }
+          }
+        }
+      }
+    },
+    "samples": 77631
+  },
+  "task": "vel",
+  "classes": [
+    "F",
+    "FL",
+    "L",
+    "BL",
+    "B",
+    "BR",
+    "R",
+    "FR"
+  ],
+  "class_weights": [
+    0.42668047547340393,
+    0.5007883906364441,
+    1.4534884691238403,
+    9.761425018310547,
+    12.234670639038086,
+    9.761425018310547,
+    1.4534884691238403,
+    0.5007883906364441
+  ],
+  "torch": "2.15.0+cu132",
+  "python": "3.12.3",
+  "gpu": "NVIDIA GeForce RTX 4090"
+}

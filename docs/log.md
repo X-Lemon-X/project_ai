@@ -6,6 +6,27 @@ linked pages; this file is the short version.
 
 ---
 
+## 2026-12-02 — Road-centre pull (Patryk, Isaac PC)
+
+**Done**
+- Expert option to pull the robot back to the road centre (`Costs.centre`, open-road gate
+  `centre_clear`), proposal [0010](proposals/0010-road-centre-pull.md); tests in
+  `tests/test_directional.py`. Expert alone: 100 / 100.
+- Relabelled the training rows of `resnet18_vel_dagger_r1` and retrained twice:
+  - without gate (`resnet18_vel_centre`): 80 / 79 %, all collisions beside an obstacle outside
+    the camera view (the network cuts back to the centre too early);
+  - with gate 1.5 m (`resnet18_vel_centregate`): **90 / 90 %, never off-road**, mean |y| 0.67 m
+    instead of 0.93 m. → [results](knowledge/results.md#road-centre-pull-2026-12-02)
+- Model for Bartek: `model_resnet18_vel_centregate_2026-12-02.zip` (sha256 first 16
+  `790ca1fedcdf7de7`), unzip into `runs/`, run with `--velocity`.
+
+**Next**
+1. Seeds 1 / 2 of `resnet18_vel_dagger_r1` and `resnet18_vel_centregate`: is −2 / −3 points real?
+2. A DAgger round with the gated labels (rollouts of `resnet18_vel_centregate`).
+3. The remaining failure of both: standing still before an obstacle (memory, 0004).
+
+---
+
 ## 2026-12-02 — Velocity model DAgger round 1 (Patryk, Isaac PC)
 
 **Done**
