@@ -196,6 +196,14 @@ regret 0.017, angle error 8.0°, unsafe 0). MuJoCo, layouts 100000–100099
 - Next: one DAgger round for the velocity model (targets exactly these states). If the
   averaging remains, a mixture output (two candidate velocities + probabilities).
 
+### Velocity model: DAgger round 1 (2026-12-02)
+
+`resnet18_vel_dagger_r1`: `resnet18_vel_plans` + 15,531 DAgger frames (layouts 200000–200059
+without filter, 200100–200159 with filter 0.7), labels `data/grid/labels_vel_dagger_plans.jsonl`
+(77,631 rows, 72,631 train). Test on the Isaac grid: bal_acc 0.864, regret 0.015, angle error
+7.2°, unsafe 0.0004 (1 image). Closed loop **92 / 93 %** (was 88 / 90 %), stuck 6 / 3, but
+off-road 2 / 2. Details and discussion: [results](results.md#velocity-model-dagger-round-1-2026-12-02).
+
 ## Model (`training/models.py`)
 
 `DecisionNet` = backbone → 512-d (ResNet18) features → two heads:

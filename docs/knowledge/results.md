@@ -1,4 +1,4 @@
-# Results overview (as of 2026-11-19)
+# Results overview (as of 2026-12-02)
 
 All trained models in one place: how they were trained, how they score per image, and how they
 drive in closed loop. Details and figures are on the linked pages; the raw files are in
@@ -30,7 +30,8 @@ drive in closed loop. Details and figures are on the linked pages; the raw files
 | `resnet18_mjgrid` (control) | L / F / R | grid + MuJoCo renders of the grid positions (40,000) | 0.956 | 0.0056 | 90 / 9 / 1 / 0 | 90 / 0 / 3 / 7 |
 | **`resnet18_dagger_r1`** | L / F / R | grid + DAgger r1 frames (40,015) | 0.943 | 0.0061 | **98** / 0 / 0 / 2 | **91** / 0 / 0 / 9 |
 | `resnet18_dir_plans` | 8 directions + speed | grid + planned samples (57,100) | 0.910* | 0.0148 | 71 / 17 / 3 / 9 | 46 / 5 / 3 / 46 |
-| **`resnet18_vel_plans`** | velocity (vx, vy) | grid + planned samples (57,100) | 0.872* | 0.0166 | **88** / 9 / 2 / 1 | **90** / 8 / 2 / **0** |
+| `resnet18_vel_plans` | velocity (vx, vy) | grid + planned samples (57,100) | 0.872* | 0.0166 | 88 / 9 / 2 / 1 | 90 / 8 / 2 / 0 |
+| **`resnet18_vel_dagger_r1`** | velocity (vx, vy) | grid + DAgger vel r1 frames + planned samples (72,631) | 0.864* | 0.0153 | **92** / 6 / 0 / 2 | **93** / 3 / 2 / 2 |
 
 Closed loop = success / stuck / collision / off-road out of 100. L / F / R models without filter =
 discrete steps (with side steps + forward: baseline 97 / 0 / 3 / 0, control 96 / 0 / 4 / 0,
@@ -62,7 +63,7 @@ Per-image runs on the Isaac grid with 3 seeds (L / F / R, grid only): ResNet18 0
    | Stuck in front of obstacles (flipping L ↔ R / F ↔ B) | DAgger (all of them); partly more and varied data |
    | Collision beside an obstacle while passing it | DAgger (states the grid never has) |
    | Drifting off the shoulder with a filter | continuous velocity output |
-   | Standing still in front of an obstacle (velocity model) | expected: DAgger; else a mixture output |
+   | Standing still in front of an obstacle (velocity model) | DAgger: partly (stuck 9 / 8 → 6 / 3) |
    | Overshooting the shoulder edge (DAgger L / F / R) | proposed: right-lane pull ([0009](../proposals/0009-right-lane-pull.md)) |
 
 5. **MuJoCo is a valid test bed.** The same layouts as Isaac, mean pixel difference 3.6 / 255,
@@ -86,7 +87,36 @@ python drive_mujoco.py --model <model.ts> [--velocity | --directional] --count 1
   (actions about equally left, right and forward). A wall of obstacles fills the view, and the
   choice between the left and right gap is less clear than with 1–3 obstacles.
 
+## Velocity model, DAgger round 1 (2026-12-02)
+
+One DAgger round for the velocity model, run on the Isaac PC (RTX 4090) with the commands of the
+[handover](../handover-2026-11-19.md#4-runs-to-do): `resnet18_vel_plans` drove 2 × 60 episodes on
+layouts 200000–200059 (no filter, 53 successes) and 200100–200159 (filter 0.7, 54 successes);
+`dagger.py` labelled 15,531 frames (6 blocked), merged with the planned samples and retrained
+(same settings, seed 0). Raw files: `docs/results/resnet18_vel_dagger_r1/`,
+`docs/results/mujoco_drive_vel_dagger_r1/`.
+
+| Model | no filter: success / stuck / collision / off-road | filter 0.7 | steps to goal (no filter / filter) |
+|---|---|---|---|
+| `resnet18_vel_plans` | 88 / 9 / 2 / 1 | 90 / 8 / 2 / 0 | 142 / 138 |
+| **`resnet18_vel_dagger_r1`** | **92** / 6 / 0 / 2 | **93** / 3 / 2 / 2 | **116 / 118** |
+
+- **Better, but less than the L / F / R DAgger round** (83 → 98 %): +4 / +3 points, within about
+  one standard error of 100 episodes (±3). One seed only; seeds 1 / 2 would settle it.
+- **Fewer stuck runs and faster runs:** stuck 9 / 8 → 6 / 3, ~18 % fewer steps to the goal.
+- **The DAgger frames contain few corrections:** 97 % of them are F in L / F / R terms
+  (15,089 F, 250 L, 186 R). The model already drives most states right, so the round adds
+  little new signal.
+- **Off-road is not fixed:** 2 / 2, on the same layouts in both modes (100051, 100094). With the
+  filter this is worse than before (0 → 2). Same failure as the L / F / R DAgger model: dodging
+  too far past the shoulder edge. Needs an expert change, not more DAgger
+  ([0009](../proposals/0009-right-lane-pull.md), [Q15](../open-questions.md)).
+- Still below the L / F / R DAgger target without filter (92 vs 98 %), above it with the filter
+  (93 vs 91 %).
+- Backs off in 2.4 % (no filter) / 0.8 % (filter) of its steps.
+
 ## Not covered yet
 
 Road-style randomization (the supervisor's request of 2026-10-21), memory, lidar input, Isaac
-confirmation, more than one seed for the closed-loop models.
+confirmation, more than one seed for the closed-loop models (incl. `resnet18_vel_dagger_r1`),
+the dense-obstacle benchmark.

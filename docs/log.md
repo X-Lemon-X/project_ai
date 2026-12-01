@@ -6,6 +6,33 @@ linked pages; this file is the short version.
 
 ---
 
+## 2026-12-02 — Velocity model DAgger round 1 (Patryk, Isaac PC)
+
+**Done**
+- Bartek's models from Drive unpacked into `runs/`; DAgger round 1 for `resnet18_vel_plans`
+  as in the [handover](handover-2026-11-19.md#4-runs-to-do): 120 rollouts, 15,531 labelled
+  frames, retrained → `resnet18_vel_dagger_r1` (12 epochs, ~5 min on an RTX 4090).
+- Model for Bartek: `model_resnet18_vel_dagger_r1_2026-12-02.zip` (sha256 first 16
+  `1e2694cd5f12f2eb`, 45 MB: `model.ts` + config / metrics, no `.pt` checkpoints). Unzip into
+  `runs/`, then `python drive_mujoco.py --model runs/resnet18_vel_dagger_r1/model.ts --velocity`.
+- MuJoCo closed loop, layouts 100000–100099: **92 %** without filter, **93 %** with filter 0.7
+  (was 88 / 90 %). Stuck 9 / 8 → 6 / 3, 0 / 2 collisions, but off-road 2 / 2 (was 1 / 0).
+  → [results](knowledge/results.md#velocity-model-dagger-round-1-2026-12-02)
+
+**Findings**
+- Smaller gain than the L / F / R DAgger round: 97 % of the new frames are plain "forward", so
+  the round adds few corrections. The gain is within the noise of 100 episodes.
+- Off-road on the same two layouts in both modes: the shoulder-edge overshoot. DAgger does not
+  fix it; the expert needs an asphalt / right-lane preference.
+
+**Next**
+1. Seeds 1 / 2 of `resnet18_vel_dagger_r1` to check that the +3–4 points hold.
+2. Right-lane pull in the expert ([0009](proposals/0009-right-lane-pull.md)) against the
+   off-road failures.
+3. Dense-obstacle benchmark on all models (now that the DAgger round is done).
+
+---
+
 ## 2026-11-25 — Dense-obstacle test idea
 
 - `drive_mujoco.py --min-obstacles 5 --max-obstacles 10` on the velocity model (layouts

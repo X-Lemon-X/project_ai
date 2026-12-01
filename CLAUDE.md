@@ -170,13 +170,14 @@ Field meanings are in `docs/knowledge/scene-generator.md`.
 
 ## Next steps
 
-Status 2026-11-19 (all results in `docs/knowledge/results.md`, open work in `docs/log.md`):
+Status 2026-12-02 (all results in `docs/knowledge/results.md`, open work in `docs/log.md`):
 
 1. ~~Dataset, labeller, ResNet18 / small-CNN runs, closed-loop test~~: done (Isaac `drive.py`,
    MuJoCo `drive_mujoco.py`).
 2. ~~DAgger round 1 (L / F / R)~~: done, 98 / 91 % in MuJoCo, 0 collisions.
 3. **Main architecture: continuous velocity output** (`train.py --task vel`), 88 / 90 % without
-   DAgger. Next: one DAgger round for it (commands on `docs/handover-2026-11-19.md`).
+   DAgger; after DAgger round 1 (`resnet18_vel_dagger_r1`, 2026-12-02) 92 / 93 %, off-road
+   2 / 2 remains. Next: seeds 1 / 2, dense-obstacle benchmark.
 4. Open: right-lane pull (proposal 0009), road-style randomization, memory (proposal 0004,
    reuse the trained encoder), Isaac confirmation of the MuJoCo results.
 
