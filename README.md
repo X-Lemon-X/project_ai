@@ -3,6 +3,29 @@
 A robot in Isaac Sim learns to drive around obstacles on a road. Project
 details are in [CLAUDE.md](CLAUDE.md), and plans and decisions are in [docs/](docs/README.md).
 
+## Demo: the latest model drives through a gate (MuJoCo viewer)
+
+Model `resnet18_vel_centregate` (velocity output, DAgger round 1, road-centre pull with an
+open-road gate, [0010](docs/proposals/0010-road-centre-pull.md)): 90 % success on the 100
+evaluation layouts, never off the road. Get it from Google Drive
+(`model_resnet18_vel_centregate_2026-12-02.zip`, unzip into `runs/`), then:
+
+```bash
+# Layout 100094: obstacles left and right, a 2.1 m gap in the middle. The new model drives
+# through the middle; the model without the centre pull leaves the road here.
+.venv/bin/python drive_mujoco.py --model runs/resnet18_vel_centregate/model.ts --velocity \
+    --filter-alpha 0.7 --start 100094 --count 1 --view --delay 0.05 --out runs/view/demo
+
+# The same layout with the previous model (resnet18_vel_dagger_r1), for comparison
+.venv/bin/python drive_mujoco.py --model runs/resnet18_vel_dagger_r1/model.ts --velocity \
+    --filter-alpha 0.7 --start 100094 --count 1 --view --delay 0.05 --out runs/view/demo_old
+```
+
+`--delay` = pause per step [s]; `--count 5` without `--start` shows the first five evaluation
+layouts. Honest note: 100094 is the only one of the 8 gate layouts among the 100 evaluation
+layouts where the model goes through the middle. The expert itself always drives around gates
+on the shoulder (its 1 m safety distance), see [results](docs/knowledge/results.md#road-centre-pull-2026-12-02).
+
 ## The pipeline at a glance
 
 | Step | Script | Needs | What it does |

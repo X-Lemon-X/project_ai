@@ -146,6 +146,13 @@ the outer shoulder edge.)
   Of the two layouts that went off-road before, 100094 now succeeds and 100051 stops before the
   obstacle (timeout, inside the corridor). 2 collisions per mode beside an obstacle (100061,
   100098), where the no-pull model succeeds.
+- **Gates (obstacles left and right, a free gap in the middle)** are rare: by bounding boxes,
+  gap ≥ 1.25 m (robot + margins), 71 / 1000 grid layouts, 18 / 300 planned, 8 / 100 evaluation
+  layouts. The expert (with or without the pull) drives around all 8 on the shoulder at
+  |y| = 2.7–2.9 m: in a 1.3–2.2 m gap its 1 m repulsion costs more than the detour. So no
+  label teaches the middle. `resnet18_vel_centregate` goes through the middle only in 100094
+  (2.1 m gap; the README demo), collides in 100098, gets stuck in 100018 / 100034. Passing
+  gates needs a smaller safety distance in the expert and a gate test set (not started).
 - Not decided: which model is the main one. The gated model trades 2–3 points of success
   (not significant) for no off-road and driving near the centre.
 
